@@ -7,14 +7,21 @@ import { Pager } from "@/lib/components/ui/pager";
 import { ProductCard } from "@/services/app/_components/product-card";
 
 // 이 목록이 받은 URL 조건을 사용한다. 상세로 전환하는 중에도 목록의 조건은 바뀌지 않는다.
-export function ProductList({ params }: { params: URLSearchParams }) {
+export function ProductList({
+  params,
+  option,
+}: {
+  params: URLSearchParams;
+  /** 고른 틀의 이름(SKU 옵션 값). */
+  option?: string;
+}) {
   const categoryId = params.get("category") || undefined;
   const search = (params.get("search") ?? "").trim().slice(0, 120);
   const raw = Number(params.get("page"));
   const page = Number.isInteger(raw) && raw > 0 && raw <= 100_000 ? raw : 1;
   const catalog = useCatalog((state) => ({
     list: state.list.suspend({
-      filter: { ...state.filter, categoryId, search },
+      filter: { ...state.filter, categoryId, search, option },
       pageable: { page, limit: 20 },
     }),
     actions: state.actions,

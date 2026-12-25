@@ -770,6 +770,27 @@ describe("payment setup boundary", () => {
   });
 });
 
+it("takes a made-to-order shoe only after its terms are agreed and keeps the record", async () => {
+  await catalog.save(
+    {
+      ...draft,
+      id: productId,
+      detail: {
+        ...emptyProductDetail(),
+        madeToOrder: { days: "3주", terms: "만들기 시작하면 취소할 수 없어요." },
+      },
+      skus: [{ ...draft.skus[0], id: skuId }],
+    },
+    customer.id,
+  );
+  const before = await stock();
+  await expect(orders.create(input(), customer)).rejects.toThrow("동의");
+  expect((await stock()).reserved).toBe(before.reserved);
+  const order = await orders.create({ ...input(), agreed: true }, customer);
+  const { history } = await orders.findById(order.id, customer.id);
+  expect(history.map(({ action }) => action)).toContain("order.terms_agreed");
+});
+
 it("mixed order mode is rejected before recording or sending a refund", async () => {
   const { order, data } = await paid();
   const request = await refundInput(order.id);

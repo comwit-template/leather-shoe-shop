@@ -158,6 +158,7 @@ export type CartView = {
     unitPrice: number;
     priceLabel: string;
     purchasable: boolean;
+    madeToOrder: ProductDetail["madeToOrder"];
   }[];
   subtotal: number;
   shippingFee: number;

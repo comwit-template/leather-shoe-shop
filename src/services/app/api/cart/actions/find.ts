@@ -30,6 +30,9 @@ async function _find(): Promise<Types.CartView> {
           !r.product.deletedAt &&
           r.product.status === "active" &&
           r.sku.onHand - r.sku.reserved >= r.item.quantity,
+        madeToOrder: input.productDetailSchema.parse(
+          JSON.parse(r.product.detail),
+        ).madeToOrder,
       })),
     };
   });

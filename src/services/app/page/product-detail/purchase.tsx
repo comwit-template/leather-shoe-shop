@@ -6,7 +6,6 @@ import type { ProductView, SkuView } from "@/lib/commerce";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { Button } from "@/lib/components/ui/button";
-import { Input } from "@/lib/components/ui/input";
 import { Alert } from "@/lib/components/ui/alert";
 import {
   BottomSheet,
@@ -14,11 +13,31 @@ import {
   BottomSheetHeader,
   BottomSheetTitle,
 } from "@/lib/components/ui/bottom-sheet";
-const swatchColor = (product: ProductView, sku: SkuView) =>
-  product.detail.swatches.find(
-    ({ value, color }) =>
-      color && sku.options.some((option) => option.value === value),
-  )?.color;
+import { QuantityStepper } from "@/services/app/_components/quantity-stepper";
+import { useFoot } from "@/services/app/_components/use-foot";
+
+const buyable = (sku: SkuView) => sku.active && sku.available > 0;
+type Choice = Record<string, string>;
+const matches = (sku: SkuView, choice: Choice) =>
+  sku.options.every(
+    ({ name, value }) => !choice[name] || choice[name] === value,
+  );
+
+/** 옵션 이름마다 고를 수 있는 값. 치수처럼 숫자뿐이면 작은 것부터 놓는다. */
+function axesOf(product: ProductView, lasts: string[]) {
+  const axes = new Map<string, string[]>();
+  for (const { name, value } of product.skus.flatMap((sku) => sku.options)) {
+    const values = axes.get(name) ?? [];
+    if (!values.includes(value)) axes.set(name, [...values, value]);
+  }
+  return [...axes].map(([name, values]) => ({
+    name,
+    values: values.every((value) => /^\d+$/.test(value))
+      ? values.toSorted((a, b) => Number(a) - Number(b))
+      : values.toSorted((a, b) => lasts.indexOf(a) - lasts.indexOf(b)),
+  }));
+}
+
 export function Purchase({
   product,
   mobile,
@@ -29,8 +48,9 @@ export function Purchase({
   onSelect?(sku: SkuView): void;
 }) {
   const router = useRouter();
+  const { fitting, suggestion } = useFoot();
   const [open, setOpen] = useState(false);
-  const [skuId, setSkuId] = useState("");
+  const [picked, setPicked] = useState<Choice>({});
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const cart = useCart((s) => ({
@@ -39,16 +59,40 @@ export function Purchase({
     actions: s.actions,
   }));
   const me = useUser((s) => s.me.data);
-  const sku = product.skus.find((item) => item.id === skuId);
-  const canBuy = product.skus.some((item) => item.active && item.available > 0);
+
+  const axes = axesOf(
+    product,
+    fitting.lasts.map(({ name }) => name),
+  );
+  const { size, last } = suggestion;
+  const has = (name: string, value: string) =>
+    axes.some((axis) => axis.name === name && axis.values.includes(value));
+  // 발 치수를 적어 둔 손님에게는 맞는 틀과 치수를 골라 둔 채로 시작한다.
+  const mine: Choice = {};
+  if (last && has(fitting.lastOption, last.name)) {
+    mine[fitting.lastOption] = last.name;
+    if (size && has(fitting.sizeOption, String(size)))
+      mine[fitting.sizeOption] = String(size);
+  }
+  // 값이 하나뿐인 옵션은 고를 것이 없다.
+  const only: Choice = Object.fromEntries(
+    axes.flatMap(({ name, values }) =>
+      values.length === 1 ? [[name, values[0]]] : [],
+    ),
+  );
+  const choice = { ...mine, ...only, ...picked };
+  const missing = axes.filter(({ name }) => !choice[name]);
+  const sku = missing.length
+    ? undefined
+    : product.skus.find((item) => matches(item, choice));
+
+  const canBuy = product.skus.some(buyable);
+  const most = sku ? Math.min(99, sku.available) : 1;
+  const blocked =
+    !sku || !buyable(sku) || cart.busy || quantity < 1 || quantity > most;
+
   async function submit(buy: boolean) {
-    if (
-      !sku ||
-      cart.busy ||
-      quantity < 1 ||
-      quantity > Math.min(99, sku.available)
-    )
-      return;
+    if (!sku || blocked) return;
     if (await cart.actions.add(sku.id, quantity)) {
       setAdded(true);
       setOpen(false);
@@ -57,52 +101,82 @@ export function Purchase({
   }
   const options = (
     <div className="shop-options">
-      <fieldset disabled={cart.busy}>
-        <legend>상품 옵션</legend>
-        <div className="flex flex-wrap gap-2">
-          {product.skus.map((item) => (
-            <Button
-              key={item.id}
-              variant={skuId === item.id ? "default" : "outline"}
-              aria-pressed={skuId === item.id}
-              disabled={!item.active || item.available < 1}
-              onClick={() => {
-                setSkuId(item.id);
-                setQuantity(1);
-                setAdded(false);
-                onSelect?.(item);
-              }}
-            >
-              {swatchColor(product, item) && (
-                <span
-                  aria-hidden="true"
-                  className="size-4 rounded-full border border-border"
-                  style={{ background: swatchColor(product, item) }}
-                />
-              )}
-              {item.optionLabel || item.code} · {item.priceLabel}
-              {!item.active || item.available < 1 ? " · 품절" : ""}
-            </Button>
-          ))}
-        </div>
-        <label className="block mt-5">
-          수량
-          <Input
-            type="number"
-            value={quantity}
-            min={1}
-            max={sku ? Math.min(99, sku.available) : 1}
-            disabled={!sku}
-            onChange={(event) => setQuantity(Number(event.target.value))}
-          />
-        </label>
-      </fieldset>
-      {cart.error && <Alert tone="destructive">{cart.error}</Alert>}
-      {added && (
-        <p role="status">
-          장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
+      {axes.map(({ name, values }) => (
+        <fieldset key={name} disabled={cart.busy}>
+          <legend>{name}</legend>
+          <div
+            className="wh-options"
+            data-numbers={
+              values.every((value) => /^\d+$/.test(value)) || undefined
+            }
+          >
+            {values.map((value) => {
+              const swatch = product.detail.swatches.find(
+                (entry) => entry.value === value,
+              );
+              const available = product.skus.some(
+                (item) =>
+                  buyable(item) && matches(item, { ...choice, [name]: value }),
+              );
+              return (
+                <Button
+                  key={value}
+                  variant="plain"
+                  size="none"
+                  aria-pressed={choice[name] === value}
+                  disabled={!available && choice[name] !== value}
+                  aria-label={available ? undefined : `${value} 품절`}
+                  onClick={() => {
+                    const next = { ...choice, [name]: value };
+                    setPicked(next);
+                    setQuantity(1);
+                    setAdded(false);
+                    const found = product.skus.find((item) =>
+                      matches(item, next),
+                    );
+                    if (found) onSelect?.(found);
+                  }}
+                >
+                  {swatch?.color && (
+                    <i
+                      aria-hidden="true"
+                      style={{ background: swatch.color }}
+                    />
+                  )}
+                  {value}
+                </Button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      {axes.some(({ name }) => name === fitting.lastOption) && (
+        <p className="wh-hint">
+          {!last
+            ? "발볼을 재면 맞는 틀을 찾아 드려요. "
+            : has(fitting.lastOption, last.name)
+              ? `적어 둔 발로는 ${last.name} ${size}부터 신어 보세요. `
+              : `적어 둔 발에는 ${last.name}이 맞는데, 이 구두에는 없어요. `}
+          <Link href="/fit">{last ? "다시 재기" : "틀 찾기"}</Link>
         </p>
       )}
+      <div className="wh-quantity">
+        수량
+        <QuantityStepper
+          label={product.name}
+          value={quantity}
+          max={most}
+          disabled={!sku || cart.busy}
+          onChange={setQuantity}
+        />
+      </div>
+      {sku && !buyable(sku) && (
+        <p className="wh-hint" role="status">
+          {sku.optionLabel} 품절이에요.
+        </p>
+      )}
+      {cart.error && <Alert tone="destructive">{cart.error}</Alert>}
+      {added && !mobile && <Added />}
       {!me ? (
         <Button asChild>
           <Link href="/login">로그인하고 구매하기</Link>
@@ -111,28 +185,15 @@ export function Purchase({
         <div className="shop-purchase-actions">
           <Button
             variant="outline"
-            disabled={
-              !sku ||
-              !sku.active ||
-              cart.busy ||
-              quantity < 1 ||
-              quantity > Math.min(99, sku.available)
-            }
+            disabled={blocked}
             onClick={() => void submit(false)}
           >
             장바구니
           </Button>
-          <Button
-            disabled={
-              !sku ||
-              !sku.active ||
-              cart.busy ||
-              quantity < 1 ||
-              quantity > Math.min(99, sku.available)
-            }
-            onClick={() => void submit(true)}
-          >
-            구매하기
+          <Button disabled={blocked} onClick={() => void submit(true)}>
+            {missing.length && canBuy
+              ? `${missing.map(({ name }) => name).join(", ")} 고르기`
+              : "구매하기"}
           </Button>
         </div>
       )}
@@ -140,15 +201,14 @@ export function Purchase({
   );
   return mobile ? (
     <>
-      {added && (
-        <p role="status">
-          장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
-        </p>
-      )}
       <div className="shop-buy-bar">
-        <span>{product.priceLabel}</span>
+        {added ? <Added /> : <span>{product.priceLabel}</span>}
         <Button disabled={!canBuy} onClick={() => setOpen(true)}>
-          {canBuy ? "옵션 선택" : "품절"}
+          {!canBuy
+            ? "품절"
+            : product.skus.length > 1
+              ? `${axes.map(({ name }) => name).join(", ")} 고르기`
+              : "구매하기"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>
@@ -162,5 +222,13 @@ export function Purchase({
     </>
   ) : (
     options
+  );
+}
+
+function Added() {
+  return (
+    <p role="status" className="wh-added">
+      담았어요. <Link href="/cart">장바구니 보기</Link>
+    </p>
   );
 }

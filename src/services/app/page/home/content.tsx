@@ -1,36 +1,42 @@
 "use client";
 import Link from "next/link";
-import { BannerRail } from "./banner-rail";
-import { useCatalog } from "@/services/app/state/catalog";
+import type { ReactNode } from "react";
+import { shopInfo } from "@/lib/shop-info";
 import { ProductCard } from "@/services/app/_components/product-card";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
-import type { ReactNode } from "react";
-export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
+import { useCatalog } from "@/services/app/state/catalog";
+import { Closeups } from "./closeups";
+import { StairBanner } from "./stair-banner";
+import { WornRow } from "./worn-row";
+
+export function HomeContent({
+  newArrivals,
+  fit,
+}: {
+  newArrivals: ReactNode;
+  fit?: ReactNode;
+}) {
   const home = useCatalog((s) => s.home.suspend()).data;
   if (!home) return null;
   return (
-    <main className="shop-home">
-      {home.banners.length > 0 && <BannerRail banners={home.banners} />}
+    <main className="shop-home wh-wall">
+      {home.banners.length > 0 && (
+        <StairBanner name={shopInfo.name} banners={home.banners} />
+      )}
+      {newArrivals}
       {home.categories.length > 0 && (
         <nav aria-label="상품 카테고리" className="shop-categories">
-          <Link href="/products">전체</Link>
           {home.categories.map((category) => (
             <Link key={category.id} href={`/products?category=${category.id}`}>
-              {category.image && (
-                <img
-                  src={category.image.thumb ?? category.image.url}
-                  width={category.image.width}
-                  height={category.image.height}
-                  alt=""
-                />
-              )}
               {category.name}
             </Link>
           ))}
         </nav>
       )}
+      {fit}
+      <WornRow looks={home.looks} />
       {home.collections.map((collection, index) => (
-        <section key={collection.title + index} className="shop-section">
+        <section key={collection.title + index} className="wh-section">
           <h2>{collection.title}</h2>
           <ul className="shop-product-grid">
             {collection.image && (
@@ -52,7 +58,7 @@ export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
           </ul>
         </section>
       ))}
-      {newArrivals}
+      <Closeups closeups={home.closeups} />
       <ShopFooter />
     </main>
   );

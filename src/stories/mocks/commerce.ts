@@ -21,6 +21,7 @@ export function cartView(db: MockData, quantities = db.cart): CartView {
             product.status === "active" &&
             sku.active &&
             sku.available >= quantity,
+          madeToOrder: product.detail.madeToOrder,
         });
     }
   }

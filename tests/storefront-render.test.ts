@@ -1,14 +1,17 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import { defaultFitting } from "@/lib/commerce";
 import type { StorefrontView } from "@/lib/storefront";
 const state = vi.hoisted(() => ({
   home: {
     name: "Shop",
     banners: [],
+    closeups: [],
+    looks: [],
     collections: [],
     categories: [],
-  } as StorefrontView,
+  } as unknown as StorefrontView,
 }));
 vi.mock("@/services/app/state/catalog", () => ({
   useCatalog: (select: (state: unknown) => unknown) =>
@@ -24,8 +27,14 @@ it("puts administrator banners before the real shopping content and omits the ba
         alt: "Registered banner",
         href: "/products",
         enabled: true,
+        spots: [],
+        mobileSpots: [],
       },
     ],
+    closeups: [],
+    looks: [],
+    fitting: defaultFitting(),
+    care: [],
     collections: [],
     categories: [
       {
@@ -54,7 +63,7 @@ it("puts administrator banners before the real shopping content and omits the ba
   expect(html).toContain('href="/products"');
   state.home.banners = [];
   const empty = render();
-  expect(empty).not.toContain("shop-banners");
+  expect(empty).not.toContain("wh-hero");
   expect(empty).not.toContain("<img");
   expect(empty).toContain('data-testid="products"');
 });

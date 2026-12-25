@@ -3,10 +3,12 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Suspense } from "react";
 import Home, {
+  HomeFinder,
   NewArrivals,
   NewArrivalsSkeleton,
 } from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
+import { emptyStorefront } from "@/lib/storefront";
 import { product, sampleStore } from "../fixtures";
 const meta = {
   title: "쇼핑몰/홈",
@@ -17,6 +19,11 @@ const meta = {
         newArrivals={
           <Suspense fallback={<NewArrivalsSkeleton />}>
             <NewArrivals />
+          </Suspense>
+        }
+        fit={
+          <Suspense fallback={null}>
+            <HomeFinder />
           </Suspense>
         }
       />
@@ -36,7 +43,7 @@ export const ManagedCollection: Story = {
     apiMock: {
       data: {
         storefront: {
-          banners: [],
+          ...emptyStorefront(),
           collections: [
             { title: "관리자가 등록한 진열", productIds: [product.id] },
           ],
@@ -60,6 +67,8 @@ function exampleBanner(alt: string, color: string, href: string) {
     alt,
     href,
     enabled: true,
+    spots: [],
+    mobileSpots: [],
     image: {
       url: "data:image/svg+xml," + encodeURIComponent(svg),
       width: 1200,
@@ -73,6 +82,7 @@ export const ManagedBanners: Story = {
     apiMock: {
       data: {
         storefront: {
+          ...emptyStorefront(),
           banners: [
             exampleBanner("첫 배너", "#354a63", "/products"),
             {
@@ -91,12 +101,11 @@ export const ManagedBanners: Story = {
     const region = within(
       await canvas.findByRole("region", { name: "스토어 배너" }),
     );
-    await expect(region.getAllByRole("img")).toHaveLength(2);
-    await expect(region.queryByAltText("비공개 배너")).toBeNull();
+    // 꺼 둔 배너는 세지 않고, 넘기면 다음 배너의 주소로 이어진다.
+    await expect(region.getByText("1 / 2")).toBeInTheDocument();
     await userEvent.click(region.getByRole("button", { name: "다음 배너" }));
-    await expect(await region.findByText("2 / 2")).toBeVisible();
     await expect(
-      region.getByRole("link", { name: "두 번째 배너" }),
+      await region.findByRole("link", { name: "두 번째 배너" }),
     ).toHaveAttribute("href", "/products/" + product.id);
   },
 };

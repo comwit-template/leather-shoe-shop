@@ -12,6 +12,7 @@ import { Input } from "@/lib/components/ui/input";
 import { formatMoney, addressSchema } from "@/lib/commerce";
 import { toast } from "@/lib/components/ui/toast";
 import { newRequestKey } from "@/lib/commerce-state";
+import { MadeToOrderAgreement } from "./made-to-order-agreement";
 import { OrderLines } from "./order-lines";
 
 export function CheckoutSection() {
@@ -79,9 +80,8 @@ export function CheckoutSection() {
                 busy
               )
                 return;
-              const result = addressSchema.safeParse(
-                Object.fromEntries(new FormData(e.currentTarget)),
-              );
+              const form = new FormData(e.currentTarget);
+              const result = addressSchema.safeParse(Object.fromEntries(form));
               if (!result.success) {
                 toast.error(
                   "연락처와 우편번호 5자리, 배송지 정보를 확인해 주세요.",
@@ -102,6 +102,7 @@ export function CheckoutSection() {
                 })),
                 expectedTotal: total,
                 address: result.data,
+                agreed: form.has("agreed"),
                 requestKey: request.current.key,
               });
               if (prepared) await actions.pay(session);
@@ -156,6 +157,7 @@ export function CheckoutSection() {
             <TextField label="배송 메모">
               <Input name="memo" />
             </TextField>
+            <MadeToOrderAgreement items={items} />
             <PaymentWidget
               settings={widget.data}
               amount={total}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense } from "react";
+import { SearchIcon } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Input } from "@/lib/components/ui/input";
@@ -13,12 +14,16 @@ import { ProductListSkeleton } from "./skeleton";
 
 export function Catalog({ params }: { params: URLSearchParams }) {
   const router = useRouter();
-  const categories = useCatalog((s) => s.categories.suspend());
+  const { categories, fitting } = useCatalog((s) => ({
+    categories: s.categories.suspend(),
+    fitting: s.fitting.suspend().data,
+  }));
   const categoryId = params.get("category");
   const selected = categories.data.find((c) => c.id === categoryId);
   const search = params.get("search") ?? "";
+  const last = fitting.lasts.find(({ id }) => id === params.get("last"));
 
-  function changeFilter(key: "category" | "search", value: string) {
+  function changeFilter(key: "category" | "search" | "last", value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -29,52 +34,81 @@ export function Catalog({ params }: { params: URLSearchParams }) {
   if (categories.isError) return <p role="alert">{categories.error}</p>;
 
   return (
-    <>
-      <h1 className="shop-page-title">{selected?.name ?? text.allProducts}</h1>
-      <form
-        className="shop-search"
-        key={search}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const value = new FormData(event.currentTarget).get("search");
-          router.push(changeFilter("search", String(value ?? "").trim()));
-        }}
-      >
-        <Input
-          name="search"
-          defaultValue={search}
-          maxLength={120}
-          aria-label={text.searchProducts}
-          placeholder={text.searchProducts}
-        />
-        <Button type="submit">{text.search}</Button>
-      </form>
-      {categories.data.length > 0 && (
-        <nav className="shop-filters" aria-label={text.categories}>
-          <Link
-            href={changeFilter("category", "")}
-            aria-current={!categoryId ? "page" : undefined}
+    <div className="wh-catalog">
+      <div className="wh-catalog-head">
+        <h1 className="shop-page-title">
+          {selected?.name ?? text.allProducts}
+        </h1>
+        <form
+          className="shop-search"
+          key={search}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const value = new FormData(event.currentTarget).get("search");
+            router.push(changeFilter("search", String(value ?? "").trim()));
+          }}
+        >
+          <Input
+            name="search"
+            defaultValue={search}
+            maxLength={120}
+            aria-label={text.searchProducts}
+            placeholder={text.searchProducts}
+          />
+          <Button
+            type="submit"
+            variant="plain"
+            size="none"
+            className="size-10"
+            aria-label={text.search}
           >
-            {text.allCategories}
-          </Link>
-          {categories.data.map((c) => (
+            <SearchIcon />
+          </Button>
+        </form>
+        {categories.data.length > 0 && (
+          <nav className="shop-filters" aria-label={text.categories}>
             <Link
-              key={c.id}
-              href={changeFilter("category", c.id)}
-              aria-current={categoryId === c.id ? "page" : undefined}
+              href={changeFilter("category", "")}
+              aria-current={!categoryId ? "page" : undefined}
             >
-              {c.name}
+              {text.allCategories}
+            </Link>
+            {categories.data.map((c) => (
+              <Link
+                key={c.id}
+                href={changeFilter("category", c.id)}
+                aria-current={categoryId === c.id ? "page" : undefined}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <nav className="shop-filters" aria-label={text.lasts}>
+          <Link
+            href={changeFilter("last", "")}
+            aria-current={!last ? "page" : undefined}
+          >
+            {text.allLasts}
+          </Link>
+          {fitting.lasts.map(({ id, name }) => (
+            <Link
+              key={id}
+              href={changeFilter("last", id)}
+              aria-current={last?.id === id ? "page" : undefined}
+            >
+              {name}
             </Link>
           ))}
         </nav>
-      )}
+      </div>
       {categoryId && !selected ? (
         <EmptyState title={text.empty} />
       ) : (
         <Suspense key={"list?" + params} fallback={<ProductListSkeleton />}>
-          <ProductList params={params} />
+          <ProductList params={params} option={last?.name} />
         </Suspense>
       )}
-    </>
+    </div>
   );
 }

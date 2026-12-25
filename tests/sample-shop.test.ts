@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { productDetailSchema } from "@/lib/commerce";
+import { lastsOf, productDetailSchema } from "@/lib/commerce";
 import {
   sampleCart,
   sampleCatalog,
@@ -81,6 +81,48 @@ it("filters by category and searches names without spaces", async () => {
   expect(await sampleCatalog.find("없는 상품")).toBeNull();
 });
 
+it("keeps only the shoes made on the chosen last", async () => {
+  const { fitting } = home;
+  for (const last of fitting.lasts) {
+    const { items } = await sampleCatalog.findAll(
+      { search: "", status: "", option: last.name },
+      { page: 1, limit: 50 },
+    );
+    expect(items.length).toBeGreaterThan(0);
+    expect(items).toEqual(
+      products.filter((product) => lastsOf(product, fitting).includes(last)),
+    );
+  }
+  // 치수표에 있는 치수만 판다. 옵션 이름이 다르면 틀 찾기와 상세가 이어지지 않는다.
+  const sizes = fitting.rows.map(({ size }) => String(size));
+  for (const { value } of products
+    .flatMap((product) => product.skus.flatMap((sku) => sku.options))
+    .filter(({ name }) => name === fitting.sizeOption))
+    expect(sizes).toContain(value);
+});
+
+it("puts a product under every pair on the stairs", () => {
+  for (const { spots, mobileSpots } of home.banners) {
+    expect(spots.length).toBeGreaterThan(0);
+    expect(mobileSpots.length).toBeGreaterThan(0);
+    for (const { product, x, y } of [...spots, ...mobileSpots]) {
+      expect(products).toContain(product);
+      expect(Math.max(x, y)).toBeLessThan(100);
+    }
+  }
+});
+
+it("carries the made-to-order terms into the cart", async () => {
+  const made = products.find((product) => product.detail.madeToOrder)!;
+  await sampleCart.setQuantity(
+    made.skus.find((sku) => sku.available > 0)!.id,
+    1,
+  );
+  expect((await sampleCart.find()).items[0].madeToOrder).toEqual(
+    made.detail.madeToOrder,
+  );
+});
+
 it.each([
   ["saved", false],
   ["blocked", true],
@@ -88,15 +130,16 @@ it.each([
   "keeps the cart and orders in the browser when storage is %s",
   async (_name, blocked) => {
     browser(blocked);
-    await sampleCart.setQuantity(products[0].skus[0].id, 2);
+    const { id: skuId } = products[0].skus.find((sku) => sku.available > 1)!;
+    await sampleCart.setQuantity(skuId, 2);
     const cart = await sampleCart.find();
     expect(cart.items).toMatchObject([
       { productId: products[0].id, quantity: 2, purchasable: true },
     ]);
     expect(cart.total).toBe(cart.subtotal + cart.shippingFee);
-    await expect(
-      sampleCart.setQuantity(products[0].skus[0].id, 1000),
-    ).rejects.toThrow("까지 담을 수 있어요");
+    await expect(sampleCart.setQuantity(skuId, 1000)).rejects.toThrow(
+      "까지 담을 수 있어요",
+    );
 
     const id = await sampleOrders.place();
     expect((await sampleCart.find()).items).toEqual([]);

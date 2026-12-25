@@ -6,6 +6,7 @@ import {
   count,
   desc,
   eq,
+  exists,
   inArray,
   isNull,
   like,
@@ -57,6 +58,21 @@ export async function findAll(
       ? or(
           like(products.name, `%${filter.search}%`),
           like(products.slug, `%${filter.search}%`),
+        )
+      : undefined,
+    filter.option
+      ? exists(
+          db
+            .select({ id: skus.id })
+            .from(skus)
+            .where(
+              and(
+                eq(skus.productId, products.id),
+                isNull(skus.deletedAt),
+                eq(skus.active, true),
+                sql`instr(${skus.options}, ${`"value":${JSON.stringify(filter.option)}`}) > 0`,
+              ),
+            ),
         )
       : undefined,
   );

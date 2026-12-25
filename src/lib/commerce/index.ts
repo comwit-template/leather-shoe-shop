@@ -119,6 +119,8 @@ export const checkoutSchema = z
       .min(1)
       .max(50),
     address: addressSchema,
+    /** 주문 제작 상품이 있을 때 교환·반품 기준에 동의했는지. */
+    agreed: z.boolean().optional(),
     requestKey,
   })
   .superRefine((value, ctx) => {
@@ -179,6 +181,8 @@ export const listFilterSchema = z.object({
   categoryId: entityId.optional(),
   search: z.string().trim().max(120).default(""),
   status: z.string().max(40).default(""),
+  /** SKU 옵션 값. 이 값으로 파는 상품만 찾는다(예: 넓은 틀). */
+  option: z.string().trim().max(60).optional(),
 });
 export type ProductInput = z.infer<typeof productSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -206,7 +210,7 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T,>() => ({
+export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
   page: 1,
@@ -219,4 +223,15 @@ export {
   productDetailSchema,
   type ProductDetail,
 } from "./product-detail";
+export {
+  defaultFitting,
+  emptyFoot,
+  fittingSchema,
+  lastsOf,
+  suggestLast,
+  type Fitting,
+  type Foot,
+  type LastSuggestion,
+  type ShoeLast,
+} from "./shoe-last";
 export type * from "./types";

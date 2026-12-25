@@ -1,4 +1,5 @@
 import {
+  defaultFitting,
   formatMoney,
   formatOptions,
   formatPriceRange,
@@ -8,15 +9,21 @@ import {
 } from "@/lib/commerce";
 import type { ImageAsset } from "@/lib/image";
 import { shopInfo } from "@/lib/shop-info";
-import type { StorefrontView } from "@/lib/storefront";
+import { placeSpots, type StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
 import {
   banners,
+  care,
   categories as groups,
+  closeups,
   detailNotice,
+  hasThumb,
   items,
-  pictureSizes,
+  lastsImage,
+  looks,
+  measureSteps,
+  pictureSize,
   sections,
   type SampleItem,
 } from "./items";
@@ -24,8 +31,15 @@ import {
 const STOCK = 20;
 const address = (file: string) => `/sample/${file}`;
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1000, 1000];
-  return { url: address(file), width, height };
+  const [width, height] = pictureSize(file);
+  return {
+    url: address(file),
+    width,
+    height,
+    ...(hasThumb(file)
+      ? { thumb: address(file.replace(".webp", "-s.webp")) }
+      : {}),
+  };
 }
 
 const categories: CategoryView[] = groups.map(({ id, name, image }) => ({
@@ -47,9 +61,11 @@ const products: ProductView[] = items.map((item) => {
   const skus = combine(item.options).map((options, index) => {
     const key = options.map((option) => option.value).join("/");
     const available = item.soldOut?.includes(key) ? 0 : STOCK;
+    // 가격이 같으면 코드 순서로 나오므로 자릿수를 맞춘다.
+    const code = `${item.id}-${String(index + 1).padStart(2, "0")}`;
     return {
-      id: `${item.id}-${index + 1}`,
-      code: `${item.id}-${index + 1}`,
+      id: code,
+      code,
       options,
       optionLabel: formatOptions(options),
       price: item.price,
@@ -80,6 +96,7 @@ const products: ProductView[] = items.map((item) => {
       })),
       facts: (item.facts ?? []).map(([name, value]) => ({ name, value })),
       table: item.table ?? { title: "", columns: [], rows: [] },
+      madeToOrder: item.madeToOrder ?? null,
       notice: detailNotice,
     },
     skus,
@@ -88,27 +105,48 @@ const products: ProductView[] = items.map((item) => {
   };
 });
 const productById = new Map(products.map((product) => [product.id, product]));
+const pick = (ids: string[]) => ids.flatMap((id) => productById.get(id) ?? []);
+
+const place = (spots: (typeof banners)[number]["spots"]) =>
+  placeSpots(
+    spots.map(([productId, x, y, width]) => ({ productId, x, y, width })),
+    products,
+  );
+
+const fitting = {
+  ...defaultFitting(),
+  image: picture(lastsImage),
+  steps: measureSteps.map((step) => ({ ...step, image: picture(step.image) })),
+};
 
 const home: StorefrontView = {
   name: shopInfo.name,
   categories,
-  banners: banners.map(({ image, title, text, color, category, product }) => ({
-    image: picture(image),
-    alt: title,
-    title,
-    text,
-    color,
-    href: category
-      ? `/products?category=${category}`
-      : product
-        ? `/products/${product}`
-        : "/products",
+  banners: banners.map(({ image, alt, spots, tall }) => ({
+    image: picture(`${image}.webp`),
+    mobileImage: picture(`${image}-tall.webp`),
+    alt,
+    href: "/products",
     enabled: true,
+    spots: place(spots),
+    mobileSpots: place(tall),
+  })),
+  fitting,
+  care: care.map((item) => ({ ...item, image: picture(item.image) })),
+  closeups: closeups.map(({ image, title, product }) => ({
+    image: picture(image),
+    title,
+    href: `/products/${product}`,
+  })),
+  looks: looks.map(({ image, title, items }) => ({
+    image: picture(image),
+    title,
+    products: pick(items),
   })),
   collections: sections.map(({ title, image, items }) => ({
     title,
     ...(image ? { image: picture(image) } : {}),
-    products: items.flatMap((id) => productById.get(id) ?? []),
+    products: pick(items),
   })),
 };
 
@@ -117,6 +155,7 @@ export const sampleData = { products, categories, home };
 
 export const sampleStorefront: StorefrontAPI = {
   find: async () => structuredClone(home),
+  fitting: async () => structuredClone(home.fitting),
 };
 
 const compact = (text: string) =>
@@ -130,7 +169,11 @@ export const sampleCatalog: CatalogAPI = {
     const found = products.filter(
       (product) =>
         (!filter.categoryId || product.categoryId === filter.categoryId) &&
-        compact(product.name).includes(search),
+        compact(product.name).includes(search) &&
+        (!filter.option ||
+          product.skus.some((sku) =>
+            sku.options.some(({ value }) => value === filter.option),
+          )),
     );
     return {
       items: structuredClone(found.slice((page - 1) * limit, page * limit)),

@@ -1,6 +1,7 @@
 import "server-only";
 import type { ImageAsset } from "../../src/lib/image";
 import { sampleData } from "../../src/lib/sample-shop";
+import type { Spot } from "../../src/lib/storefront";
 import {
   catalogRepository,
   storefrontRepository,
@@ -17,7 +18,15 @@ export function samplePhotos(): Record<string, string> {
       ...detail.scenes.map((scene) => scene.image),
     ]),
     ...categories.flatMap((category) => category.image ?? []),
-    ...home.banners.map((banner) => banner.image),
+    ...home.banners.flatMap((banner) => [
+      banner.image,
+      ...(banner.mobileImage ? [banner.mobileImage] : []),
+    ]),
+    ...home.closeups.map((closeup) => closeup.image),
+    ...home.looks.map((look) => look.image),
+    ...home.care.map((item) => item.image),
+    ...home.fitting.steps.map((step) => step.image),
+    ...(home.fitting.image ? [home.fitting.image] : []),
     ...home.collections.flatMap((section) => section.image ?? []),
   ];
   return Object.fromEntries(images.map(({ url }) => [url, "public" + url]));
@@ -109,26 +118,53 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
   }
 
   const homeKept = Boolean(await storefrontRepository.find());
+  // 견본 주소의 카테고리와 상품은 slug 이므로 저장된 id 로 바꾼다.
+  const link = (href: string) =>
+    href
+      .replace(/(?<=\?category=).+$/, (slug) => categoryIds.get(slug) ?? slug)
+      .replace(/(?<=^\/products\/).+$/, (slug) => productIds.get(slug) ?? slug);
+  const saved = (products: { slug: string }[]) =>
+    products.flatMap((product) => productIds.get(product.slug) ?? []);
+  const spots = (list: Spot[]) =>
+    list.flatMap(({ product, ...spot }) => {
+      const productId = productIds.get(product.slug);
+      return productId ? [{ ...spot, productId }] : [];
+    });
   if (!homeKept)
     await storefrontRepository.save({
       banners: home.banners.map((banner) => ({
         ...banner,
+        spots: spots(banner.spots),
+        mobileSpots: spots(banner.mobileSpots),
         image: uploaded(banner.image),
-        // 견본 주소의 카테고리와 상품은 slug 이므로 저장된 id 로 바꾼다.
-        href: banner.href
-          .replace(
-            /(?<=\?category=).+$/,
-            (slug) => categoryIds.get(slug) ?? slug,
-          )
-          .replace(
-            /(?<=^\/products\/).+$/,
-            (slug) => productIds.get(slug) ?? slug,
-          ),
+        ...(banner.mobileImage
+          ? { mobileImage: uploaded(banner.mobileImage) }
+          : {}),
+        href: link(banner.href),
       })),
+      closeups: home.closeups.map((closeup) => ({
+        ...closeup,
+        image: uploaded(closeup.image),
+        href: link(closeup.href),
+      })),
+      looks: home.looks.map(({ title, image, products }) => ({
+        title,
+        image: uploaded(image),
+        productIds: saved(products),
+      })),
+      fitting: {
+        ...home.fitting,
+        image: home.fitting.image && uploaded(home.fitting.image),
+        steps: home.fitting.steps.map((step) => ({
+          ...step,
+          image: uploaded(step.image),
+        })),
+      },
+      care: home.care.map((item) => ({ ...item, image: uploaded(item.image) })),
       collections: home.collections.map(({ title, image, products }) => ({
         title,
         ...(image ? { image: uploaded(image) } : {}),
-        productIds: products.flatMap((p) => productIds.get(p.slug) ?? []),
+        productIds: saved(products),
       })),
     });
   return { added, homeKept };

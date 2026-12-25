@@ -7,6 +7,7 @@ import {
 } from "@/lib/commerce";
 import { kstCompactDateTime } from "@/lib/kst";
 import { sampleData } from "@/lib/sample-shop";
+import type { Spot } from "@/lib/storefront";
 import type {
   ProductView,
   InventoryView,
@@ -162,6 +163,10 @@ export const settings: SettingsView = {
   storageReady: true,
   appUrl: "https://shop.example.test",
 };
+const savedSpot = ({ product, ...spot }: Spot) => ({
+  ...spot,
+  productId: product.id,
+});
 /** 견본 상점을 채운 화면. 관리자 화면을 소개용으로 찍을 때도 쓴다: `parameters: { apiMock: { data: sampleStore } }` */
 export const sampleStore = {
   products: sampleData.products.map((item) => ({
@@ -170,7 +175,18 @@ export const sampleStore = {
   })),
   categories: sampleData.categories,
   storefront: {
-    banners: sampleData.home.banners,
+    banners: sampleData.home.banners.map((banner) => ({
+      ...banner,
+      spots: banner.spots.map(savedSpot),
+      mobileSpots: banner.mobileSpots.map(savedSpot),
+    })),
+    fitting: sampleData.home.fitting,
+    care: sampleData.home.care,
+    closeups: sampleData.home.closeups,
+    looks: sampleData.home.looks.map(({ products, ...look }) => ({
+      ...look,
+      productIds: products.map((item) => item.id),
+    })),
     collections: sampleData.home.collections.map(({ products, ...section }) => ({
       ...section,
       productIds: products.map((item) => item.id),

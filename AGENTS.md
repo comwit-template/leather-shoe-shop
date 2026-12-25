@@ -31,9 +31,10 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
-- Until then, change products, detail pages, banners and home sections in
-  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
-  opening hours and business details in `src/lib/shop-info.ts`.
+- Until then, change products, detail pages, stair banners, worn photos, measuring steps
+  and care texts in `src/lib/sample-shop/items.ts`, the size table in
+  `defaultFitting` (`src/lib/commerce/shoe-last.ts`), pictures in `public/sample/`, and the
+  shop name, opening hours and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
@@ -43,14 +44,15 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 우리 구두 가게에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 브랜드 이름:
+  > 파는 구두와 가격:
+  > 치수와 발볼 종류, 치수표:
+  > 가죽과 창 소재, 제조국:
+  > 주문 제작인지, 걸리는 날:
+  > 배송비와 교환·반품 기준:
+  > 사업자 정보:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -62,13 +64,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,9 +273,27 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
+The home opens with a staircase photo (`stair-banner.tsx`). Every pair on it is a `spot`: a
+product id with the centre, the sole line and the width in percent of the picture. Name and price
+come from the product, so they are never typed twice. A banner has a 2:1 picture with `spots` and
+a 4:5 `mobileImage` with `mobileSpots`. When a picture changes, move its spots in the admin
+(설정 → 구두 자리) or in `banners` of `items.ts` and look at the page: a label must sit on the
+plain wall under its own pair.
+
+"틀 찾기" (`src/lib/commerce/shoe-last.ts`) turns foot length into a size and the ball girth at that
+size into a last. The table (`fitting` in the home document) is edited in the admin. A shoe belongs
+to a last when one of its active SKUs has that name under the option `lastOption`; nothing else
+marks it. The visitor's numbers stay in their browser. Results are estimates: never write that a
+last helps with pain, posture or correction. Change the calculation only together with
+`tests/shoe-last.test.ts`.
+
+`products.detail.madeToOrder` (days and terms) marks a shoe made after the order. The order sheet
+shows the terms and asks for consent; `orders.create` refuses the order without it and writes
+`order.terms_agreed` to the order history.
+
 A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
-products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
+swatches, facts, table, made-to-order terms, notice. Worn photos, close-ups, the size table and the
+care page live in the home document (`src/lib/storefront.ts`). Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 
 <!-- comwit:payment-setup -->

@@ -26,7 +26,12 @@ import {
   shipments,
   skus,
 } from "@/server/db/schema";
-import type { CheckoutInput, ListFilter, ShipmentInput } from "@/lib/commerce";
+import {
+  productDetailSchema,
+  type CheckoutInput,
+  type ListFilter,
+  type ShipmentInput,
+} from "@/lib/commerce";
 import {
   audit,
   ensure,
@@ -179,6 +184,14 @@ export async function create(
       );
       subtotal += row.sku.price * item.quantity;
     }
+    const madeToOrder = rows.some(
+      ({ product }) =>
+        productDetailSchema.parse(JSON.parse(product.detail)).madeToOrder,
+    );
+    ensure(
+      !madeToOrder || input.agreed,
+      "주문 제작 상품의 교환·반품 기준에 동의해 주세요.",
+    );
     ensure(
       Number.isSafeInteger(subtotal) &&
         subtotal > 0 &&
@@ -267,6 +280,7 @@ export async function create(
       }),
     );
     add(audit(tx, customer.id, "order.created", id));
+    if (madeToOrder) add(audit(tx, customer.id, "order.terms_agreed", id));
     return order;
   });
 }

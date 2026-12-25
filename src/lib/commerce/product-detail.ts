@@ -51,6 +51,14 @@ export const productDetailSchema = z.object({
       rows: z.array(z.array(cell).max(8)).max(20).default([]),
     })
     .default({ title: "", columns: [], rows: [] }),
+  /** 주문을 받고 만드는 상품. 걸리는 날과 교환·반품 기준을 주문 전에 보여 주고 동의를 받는다. 비우면 만들어 둔 상품이다. */
+  madeToOrder: z
+    .object({
+      days: z.string().trim().min(1).max(40),
+      terms: z.string().trim().min(1).max(300),
+    })
+    .nullable()
+    .default(null),
   /** 맨 아래에 작게 나오는 안내. */
   notice: z.string().trim().max(300).default(""),
 });

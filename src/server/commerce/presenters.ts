@@ -56,6 +56,7 @@ const labels: Record<string, string> = {
 };
 const historyLabels: Record<string, string> = {
   "order.created": "주문 생성",
+  "order.terms_agreed": "주문 제작 교환·반품 기준 동의",
   "order.cancelled": "주문 취소",
   "order.expired": "결제 대기 만료",
   "payment.approved": "결제 승인",

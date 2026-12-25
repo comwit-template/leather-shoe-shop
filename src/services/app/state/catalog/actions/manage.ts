@@ -1,16 +1,11 @@
 import type { AppContext } from "@/lib/state";
 import { action } from "@comwit/state";
-import { catalog as api } from "@/services/app/api/catalog";
-import { mutate } from "@/lib/commerce-state";
-import { popup } from "@/lib/popup";
-import type {
-  ListFilter,
-  ShipmentInput,
-  RefundInput,
-  StockInput,
-} from "@/lib/commerce";
+import { read, write } from "@/lib/browser-store";
+import { emptyFoot, type Foot, type ListFilter } from "@/lib/commerce";
 import type { DomainActions } from "../types";
 import { domain } from "../model";
+
+const FOOT = "walk-home:foot";
 // 상세는 액션으로 채우지 않는다: 카드는 평범한 링크고, detail 의 `seed` 가 목록에서 첫 화면을 만든다(model.ts).
 export const manageActions = action<DomainActions, AppContext>(
   ({ state, context }) => {
@@ -27,6 +22,13 @@ export const manageActions = action<DomainActions, AppContext>(
       }
       setPage(page: number) {
         this.model.page = page;
+      }
+      loadFoot() {
+        this.model.foot = { ...emptyFoot(), ...read(FOOT, {}) };
+      }
+      setFoot(patch: Partial<Foot>) {
+        this.model.foot = { ...this.model.foot, ...patch };
+        write(FOOT, this.model.foot);
       }
       async refresh() {
         await this.model.list.refetch();

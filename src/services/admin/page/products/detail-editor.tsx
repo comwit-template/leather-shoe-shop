@@ -41,7 +41,7 @@ export function DetailEditor({
   draft: ProductInput;
   onChange(draft: ProductInput): void;
 }) {
-  const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { scenes, swatches, facts, table, notice, madeToOrder } = draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
@@ -160,8 +160,7 @@ export function DetailEditor({
                 onClick={() =>
                   update({
                     swatches: replace(swatches, index, {
-                      image:
-                        swatch.image === image.url ? undefined : image.url,
+                      image: swatch.image === image.url ? undefined : image.url,
                     }),
                   })
                 }
@@ -218,7 +217,7 @@ export function DetailEditor({
             />
             <Input
               aria-label={`정보 ${index + 1} 내용`}
-              placeholder="면 100%"
+              placeholder="소가죽"
               maxLength={200}
               value={fact.value}
               onChange={(event) =>
@@ -264,14 +263,68 @@ export function DetailEditor({
         >
           <Textarea
             rows={5}
-            placeholder={"구분, 가로, 세로\n작은 것, 20cm, 30cm"}
+            placeholder={"치수, 바닥 길이, 앞볼 너비\n250, 28cm, 10cm"}
             value={tableText}
             onChange={(event) => {
               setTableText(event.target.value);
-              update({ table: { ...table, ...textToTable(event.target.value) } });
+              update({
+                table: { ...table, ...textToTable(event.target.value) },
+              });
             }}
           />
         </TextField>
+      </Group>
+
+      <Group title="주문 제작">
+        {madeToOrder ? (
+          <>
+            <TextField label="걸리는 날" required>
+              <Input
+                placeholder="3주쯤"
+                maxLength={40}
+                value={madeToOrder.days}
+                onChange={(event) =>
+                  update({
+                    madeToOrder: { ...madeToOrder, days: event.target.value },
+                  })
+                }
+              />
+            </TextField>
+            <TextField
+              label="교환·반품 기준"
+              helperText="주문서에 그대로 나오고, 손님이 동의해야 주문할 수 있습니다."
+              required
+            >
+              <Textarea
+                rows={4}
+                maxLength={300}
+                value={madeToOrder.terms}
+                onChange={(event) =>
+                  update({
+                    madeToOrder: { ...madeToOrder, terms: event.target.value },
+                  })
+                }
+              />
+            </TextField>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => update({ madeToOrder: null })}
+            >
+              만들어 둔 상품으로 바꾸기
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => update({ madeToOrder: { days: "", terms: "" } })}
+          >
+            주문을 받고 만드는 상품으로 바꾸기
+          </Button>
+        )}
       </Group>
 
       <TextField label="맨 아래 안내" helperText="비우면 나오지 않습니다.">

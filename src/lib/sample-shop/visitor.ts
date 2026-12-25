@@ -2,11 +2,11 @@ import { formatMoney, type CartView, type OrderView } from "@/lib/commerce";
 import type { CartAPI } from "@/services/app/api/cart";
 import type { CustomerOrdersAPI } from "@/services/app/api/orders";
 import type { UserAPI } from "@/services/app/api/user";
-import { read, write } from "./browser";
+import { read, write } from "@/lib/browser-store";
 import { sampleData } from "./catalog";
 
 const SHIPPING_FEE = 3000;
-const FREE_SHIPPING_FROM = 50000;
+const FREE_SHIPPING_FROM = 300000;
 const CART = "sample-shop:cart";
 const ORDERS = "sample-shop:orders";
 
@@ -50,6 +50,7 @@ export const sampleCart: CartAPI = {
           unitPrice: sku.price,
           priceLabel: sku.priceLabel,
           purchasable: sku.available >= saved[sku.id],
+          madeToOrder: product.detail.madeToOrder,
         })),
     );
     const subtotal = items.reduce(
