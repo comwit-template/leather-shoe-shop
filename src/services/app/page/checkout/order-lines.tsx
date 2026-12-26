@@ -22,15 +22,15 @@ export function OrderLines({
           <div>
             <h2>{line.name}</h2>
             <p>
-              {[
-                line.optionLabel,
-                `${line.quantity}켤레`,
-                line.madeToOrder &&
-                  `${text.madeToOrder} ${line.madeToOrder.days}`,
-              ]
+              {[line.optionLabel, `${line.quantity}켤레`]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            {line.madeToOrder && (
+              <p>
+                {text.madeToOrder} · {line.madeToOrder.days}
+              </p>
+            )}
           </div>
           <strong>{formatMoney(line.unitPrice * line.quantity)}</strong>
         </li>

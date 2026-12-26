@@ -4,7 +4,7 @@ import Fit from "@/services/app/page/fit";
 
 export const metadata = buildMetadata({
   title: storefrontText.fit,
-  description: "운동화 치수, 발길이, 발볼 둘레를 적으면 맞는 틀과 치수를 찾아요.",
+  description: "발길이나 운동화 사이즈로 구두 사이즈를 추천합니다. 발볼 둘레를 입력하면 구두 틀도 함께 추천합니다.",
   path: "/fit",
 });
 

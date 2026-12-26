@@ -41,7 +41,7 @@ export function LastFinder({
         {title}
         <div className="wh-measures">
           <MeasureField
-            label="평소 신는 운동화"
+            label="운동화 사이즈"
             start={255}
             step={5}
             value={foot.sneaker}

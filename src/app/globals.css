@@ -410,9 +410,9 @@
 .shop-categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.55em;
-  padding: 120px var(--wh-pad) 0;
-  font-size: clamp(40px, 6.4vw, 104px);
+  gap: 0 1.4em;
+  padding: 16px var(--wh-pad);
+  font-size: clamp(20px, 1.7vw, 28px);
   line-height: 1.2;
 }
 .shop-categories a {
@@ -1341,7 +1341,7 @@
   .shop-categories {
     flex-direction: column;
     gap: 4px;
-    padding-top: 72px;
+    padding-block: 72px 0;
     font-size: 48px;
   }
   .wh-section {
@@ -1390,6 +1390,7 @@
     position: static;
     height: auto;
     aspect-ratio: 2 / 1;
+    max-height: clamp(110px, 100svh - 637px, 170px);
     object-position: 50% 30%;
   }
   .wh-lasts figcaption span {
@@ -1408,14 +1409,21 @@
     margin-top: 16px;
   }
   .wh-measure {
-    height: 56px;
+    height: 52px;
   }
   .wh-scale {
-    margin-top: 54px;
+    margin-top: 50px;
+    height: 42px;
   }
   .wh-result {
     min-height: 0;
     margin-top: 18px;
+  }
+  .wh-finder-links {
+    margin-top: 10px;
+  }
+  .wh-page > .wh-finder + .wh-section {
+    margin-top: 108px;
   }
   .wh-steps {
     grid-template-columns: 1fr;
@@ -1512,10 +1520,10 @@
     padding: 16px 16px 72px;
   }
   .shop-cart-list > li {
-    gap: 14px;
+    gap: clamp(8px, 20vw - 62px, 14px);
   }
   .shop-cart-list img {
-    width: 88px;
+    width: clamp(64px, 60vw - 146px, 88px);
   }
   .shop-footer {
     grid-template-columns: 1fr;

@@ -80,7 +80,6 @@ export default function ProductDetail({
         <section className="shop-product-info">
           <h1>{product.name}</h1>
           <p className="shop-price">{product.priceLabel}</p>
-          <p className="shop-description">{product.description}</p>
           {(lasts.length > 0 || madeToOrder) && (
             <dl className="wh-specs">
               {lasts.length > 0 && (
@@ -92,15 +91,16 @@ export default function ProductDetail({
               {madeToOrder && (
                 <div>
                   <dt>{text.madeToOrder}</dt>
-                  <dd>{madeToOrder.days} 걸려요</dd>
+                  <dd>{madeToOrder.days}</dd>
                 </div>
               )}
             </dl>
           )}
+          <p className="shop-description">{product.description}</p>
           {!isMobile && purchase}
           {isMobile && lasts.length > 0 && (
             <Link href="/fit" className="wh-link">
-              내 발에 맞는 틀 찾기
+              {text.fit}
             </Link>
           )}
         </section>

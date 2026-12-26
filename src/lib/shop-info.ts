@@ -2,7 +2,7 @@
 export const shopInfo = {
   name: "Walk Home",
   /** 검색 결과와 공유 미리보기에 나오는 한 문장. */
-  description: "로퍼, 더비, 앵클부츠를 만드는 작은 구두 가게. 발볼을 재고 맞는 틀을 찾아보세요.",
+  description: "발길이와 발볼 둘레에 맞는 구두 사이즈를 추천합니다. 로퍼, 더비, 앵클부츠를 발볼별로 살펴보세요.",
   company: "워크홈",
   owner: "홍길동",
   businessNumber: "000-00-00000",

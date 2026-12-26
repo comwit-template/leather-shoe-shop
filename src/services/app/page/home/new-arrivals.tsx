@@ -33,7 +33,7 @@ export function NewArrivals() {
       </ul>
       {list.data.total > list.data.items.length && (
         <Link href="/products" className="wh-link">
-          구두 {list.data.total}켤레 모두 보기
+          구두 {list.data.total}종 모두 보기
         </Link>
       )}
     </section>

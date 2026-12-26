@@ -4,7 +4,7 @@ import Care from "@/services/app/page/care";
 
 export const metadata = buildMetadata({
   title: storefrontText.care,
-  description: "먼지 털기, 크림 바르기, 쉬게 하기, 보관하기 순서로 적었어요.",
+  description: "구두 솔질부터 크림 사용법, 슈트리와 상자를 이용한 보관법까지 안내합니다.",
   path: "/care",
 });
 

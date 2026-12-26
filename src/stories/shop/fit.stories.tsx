@@ -8,7 +8,7 @@ import { sampleStore } from "../fixtures";
 const { rows, lasts } = sampleStore.storefront.fitting;
 const meta = {
   id: "shop-fit",
-  title: "쇼핑몰/틀 찾기",
+  title: "쇼핑몰/사이즈 찾기",
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: "/fit" } },
     apiMock: { data: sampleStore },
@@ -23,7 +23,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  name: "발을 재서 틀 찾기",
+  name: "발을 재서 사이즈 찾기",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const row = rows[Math.floor(rows.length / 2)];

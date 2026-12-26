@@ -136,14 +136,11 @@ export function suggestLast(foot: Foot, fitting: Fitting): LastSuggestion {
   const fromSneaker = foot.sneaker === null ? null : foot.sneaker - sneakerGap;
   const length = foot.length ?? fromSneaker;
   if (length === null)
-    return nothing("발길이나 평소 신는 운동화 치수를 적어 주세요.");
+    return nothing("발길이나 평소 신는 운동화 사이즈를 입력해 주세요.");
   if (length <= rows[0].length - REMEASURE)
-    return nothing(`${rows[0].size}부터 만들어요. 더 작은 치수는 아직 없어요.`);
+    return nothing(`가장 작은 사이즈는 ${rows[0].size}입니다.`);
   let at = rows.findIndex((row) => row.length >= length);
-  if (at < 0)
-    return nothing(
-      `${rows.at(-1)!.size}까지 만들어요. 더 큰 치수는 아직 없어요.`,
-    );
+  if (at < 0) return nothing(`가장 큰 사이즈는 ${rows.at(-1)!.size}입니다.`);
 
   const notes: string[] = [];
   if (
@@ -152,7 +149,7 @@ export function suggestLast(foot: Foot, fitting: Fitting): LastSuggestion {
     Math.abs(fromSneaker - rows[at].size) >= REMEASURE
   )
     notes.push(
-      "운동화 치수와 발길이가 많이 달라요. 발길이를 한 번 더 재 보세요.",
+      "운동화 기준 추천과 차이가 큽니다. 발길이를 한 번 더 재 보세요.",
     );
 
   if (foot.girth === null) {
@@ -161,7 +158,7 @@ export function suggestLast(foot: Foot, fitting: Fitting): LastSuggestion {
       size,
       last: null,
       also: also(size),
-      message: `치수는 ${size}쯤이에요. 발볼 둘레를 적으면 틀까지 찾아요.`,
+      message: `추천 사이즈는 ${size}입니다. 발볼 둘레를 입력하면 구두 틀도 추천합니다.`,
       notes,
     };
   }
@@ -172,7 +169,7 @@ export function suggestLast(foot: Foot, fitting: Fitting): LastSuggestion {
   if (pick < 0 && lastAt(at + 1) >= 0) {
     at += 1;
     pick = lastAt(at);
-    notes.push("발볼에 맞춰 한 치수 올렸어요.");
+    notes.push("발볼에 맞춰 한 사이즈 크게 추천합니다.");
   }
   const { size, girths } = rows[at];
   if (pick < 0)
@@ -180,17 +177,21 @@ export function suggestLast(foot: Foot, fitting: Fitting): LastSuggestion {
       size,
       last: null,
       also: null,
-      message: "지금 있는 틀보다 발볼이 넓어요. 주문 전에 물어봐 주세요.",
+      message:
+        "입력한 발볼 둘레가 추천 범위를 넘습니다. 주문 전에 문의해 주세요.",
       notes,
     };
   if (girth < girths[0] - LOOSE)
-    notes.push("가장 좁은 틀보다도 발볼이 좁아서 옆이 남을 수 있어요.");
+    notes.push("가장 좁은 틀도 발 옆이 남을 수 있습니다.");
   const last = lasts[pick];
   return {
     size,
     last,
     also: also(size),
-    message: "이 틀과 치수부터 신어 보세요.",
+    message:
+      foot.length === null
+        ? "운동화 사이즈와 발볼 둘레를 기준으로 추천합니다."
+        : "발길이와 발볼 둘레를 기준으로 추천합니다.",
     notes,
   };
 

@@ -61,7 +61,7 @@ export function ProductCard({ product }: { product: ProductView }) {
       {mine ? (
         <small>
           {mine.available > 0
-            ? `${last.name} ${size} 있어요`
+            ? `${last.name} ${size} 선택 가능`
             : `${last.name} ${size} 품절`}
         </small>
       ) : lasts.length > 0 ? (

@@ -21,9 +21,10 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
   if (!cart.data) return null;
   if (!cart.data.items.length)
@@ -31,7 +32,7 @@ export function SampleCheckout() {
       <main className="wh-panel">
         <h1 className="shop-page-title">주문서</h1>
         <div className="shop-empty">
-          <p>담은 구두가 없어요.</p>
+          <p>장바구니가 비었습니다.</p>
           <Button asChild>
             <Link href="/products">구두 둘러보기</Link>
           </Button>
@@ -44,6 +45,7 @@ export function SampleCheckout() {
         {text.cart}로 돌아가기
       </Link>
       <h1 className="shop-page-title">주문서</h1>
+      <p className="mb-4">{text.sampleOrder}</p>
       <OrderLines items={cart.data.items} shippingFee={cart.data.shippingFee} />
       <form
         className="wh-form"
@@ -55,9 +57,11 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        <h2>배송지</h2>
+        <h2>배송지 (선택)</h2>
+        <p>배송 정보는 입력하지 않아도 되며 저장하지 않습니다.</p>
         <AddressFields />
         <MadeToOrderAgreement items={cart.data.items} />
+        {error && <p role="alert">{error}</p>}
         <Button
           className="wh-wide"
           type="submit"
@@ -68,7 +72,7 @@ export function SampleCheckout() {
           {cart.data.totalLabel} 견본 주문하기
         </Button>
         <p className="wh-note">
-          {text.sampleOrder} 적은 배송지는 저장하지 않아요.
+          견본 주문 내역은 이 브라우저에만 저장합니다.
         </p>
       </form>
     </main>

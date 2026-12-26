@@ -25,9 +25,9 @@ export function LastShelf() {
       <h2 aria-live="polite">
         {last
           ? shoes.length
-            ? `${last.name}로 만든 구두 ${shoes.length}켤레`
-            : `${last.name}로 만든 구두가 아직 없어요`
-          : `모든 구두 ${shoes.length}켤레`}
+            ? `${last.name}로 만든 구두 ${shoes.length}종`
+            : `${last.name}로 만든 구두가 없습니다`
+          : `모든 구두 ${shoes.length}종`}
       </h2>
       <ul className="shop-product-grid">
         {shoes.map((product) => (

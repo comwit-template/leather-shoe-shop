@@ -48,9 +48,9 @@ export const categories = [
 /** 소재, 굽 높이, 제조국, 취급 주의는 지어내지 않는다. 파는 사람이 확인한 값으로 바꾼다. */
 const TO_CONFIRM = "판매자가 확인해서 적을 자리예요";
 const MADE_TO_ORDER = {
-  days: "3주쯤",
+  days: "약 3주",
   terms:
-    "주문한 치수와 틀로 새로 만드는 구두라, 만들기 시작한 뒤에는 단순 변심으로 취소하거나 교환·반품할 수 없어요. 받은 구두에 흠이 있거나 주문과 다르면 교환하거나 환불해 드려요.",
+    "선택한 발볼과 사이즈에 맞춰 구두를 만듭니다. 제작을 시작한 뒤에는 단순 변심으로 취소·교환·반품할 수 없습니다. 구두에 흠이 있거나 주문과 다른 상품을 받으신 경우 교환 또는 환불해 드립니다.",
 };
 
 const SIZES = Array.from({ length: 11 }, (_, index) => String(230 + index * 5));
@@ -60,14 +60,12 @@ const shoe = ({
   id,
   lasts,
   leather,
-  heel,
   sole,
   ...item
 }: Omit<SampleItem, "images" | "options" | "facts" | "scenes"> & {
   lasts: Last[];
   /** 가죽·굽·창에 붙이는 한 문장. */
   leather: string;
-  heel: string;
   sole: string;
 }): SampleItem => ({
   ...item,
@@ -80,21 +78,23 @@ const shoe = ({
   scenes: (
     [
       ["leather", "가죽", leather],
-      ["sole", "굽과 창", `${heel} ${sole}`],
+      ["sole", "굽과 창", sole],
     ] as const
   ).map(([kind, title, text]) => ({
     image: `${id}-${kind}.webp`,
     title,
     text,
   })),
-  facts: [
-    ["겉가죽", TO_CONFIRM],
-    ["안감", TO_CONFIRM],
-    ["굽 높이", TO_CONFIRM],
-    ["창", TO_CONFIRM],
-    ["제조국", TO_CONFIRM],
-    ["취급 주의", TO_CONFIRM],
-  ],
+  facts: (
+    [
+      ["겉가죽", TO_CONFIRM],
+      ["안감", TO_CONFIRM],
+      ["굽 높이", TO_CONFIRM],
+      ["창", TO_CONFIRM],
+      ["제조국", TO_CONFIRM],
+      ["취급 주의", TO_CONFIRM],
+    ] as [string, string][]
+  ).filter(([, value]) => value !== TO_CONFIRM),
 });
 
 export const items: SampleItem[] = [
@@ -103,13 +103,11 @@ export const items: SampleItem[] = [
     name: "Porch 페니 로퍼",
     category: "loafer",
     price: 258000,
-    description:
-      "발등 띠에 가는 홈을 낸 검정 로퍼예요. 정장에도 청바지에도 신어요.",
+    description: "정장과 청바지에 두루 어울리는 검정 페니 로퍼입니다.",
     lasts: ["좁은 틀", "보통 틀"],
     soldOut: ["좁은 틀/230", "보통 틀/280"],
-    leather: "매끈한 검정이에요. 발등 띠의 홈은 가늘게 한 줄이에요.",
-    heel: "굽은 낮고 반듯해요.",
-    sole: "창 가장자리를 따라 실밥이 한 줄 지나가요.",
+    leather: "매끈한 검정 가죽으로 만든 발등 띠에 가느다란 홈을 냈습니다.",
+    sole: "낮고 반듯한 굽과 가장자리를 한 줄로 박음질한 밑창을 썼습니다.",
   }),
   shoe({
     id: "slope",
@@ -117,57 +115,54 @@ export const items: SampleItem[] = [
     category: "derby",
     price: 298000,
     description:
-      "앞코를 두 조각으로 나눠 굵은 실로 꿰맨 밤색 더비예요. 끈 구멍은 네 쌍이에요.",
+      "앞코를 굵은 실로 U자 모양으로 꿰맨 밤색 더비입니다. 끈 구멍은 네 쌍입니다.",
     lasts: ["보통 틀", "넓은 틀"],
     madeToOrder: MADE_TO_ORDER,
-    leather: "밤색이 앞코로 갈수록 조금 짙어져요.",
-    heel: "굽 옆면도 짙은 밤색이에요.",
-    sole: "밑창에 얕은 홈을 촘촘히 냈어요.",
+    leather: "앞코로 갈수록 밤색이 조금 더 짙습니다.",
+    sole: "굽 옆면은 짙은 밤색입니다. 밑창에는 얕은 홈을 촘촘히 냈습니다.",
   }),
   shoe({
     id: "gate",
     name: "Gate 첼시 부츠",
     category: "boots",
     price: 338000,
-    description: "끈 없이 옆 고무로 신고 벗는 검정 앵클부츠예요.",
+    description:
+      "옆면에 고무 밴드를 넣어 끈 없이 신고 벗는 검정 첼시 부츠입니다.",
     lasts: ["좁은 틀", "보통 틀"],
-    leather: "발등에 이음매 없이 한 장으로 이어져요.",
-    heel: "바지 밑단이 얹히는 높이예요.",
-    sole: "얇은 창이라 발목 선이 가볍게 떨어져요.",
+    leather: "가죽 한 장으로 발등을 덮어 이음매가 없습니다.",
+    sole: "얇은 밑창을 사용했습니다.",
   }),
   shoe({
     id: "dusk",
     name: "Dusk 스웨이드 로퍼",
     category: "loafer",
     price: 248000,
-    description: "힘을 뺀 밤색 스웨이드 로퍼예요. 발등에 띠 하나만 둘렀어요.",
+    description: "발등에 띠 하나만 두른 밤색 스웨이드 로퍼입니다.",
     lasts: ["좁은 틀"],
     soldOut: ["좁은 틀/275", "좁은 틀/280"],
-    leather: "짧은 털이 결을 따라 색이 달라 보여요.",
-    heel: "굽을 낮고 넓게 두었어요.",
-    sole: "밑창은 무늬 없이 얇아요.",
+    leather: "털이 짧은 스웨이드로, 결의 방향에 따라 색이 다르게 보입니다.",
+    sole: "굽은 낮고 넓습니다. 무늬 없는 얇은 밑창을 썼습니다.",
   }),
   shoe({
     id: "lamp",
     name: "Lamp 플레인 더비",
     category: "derby",
     price: 278000,
-    description: "앞코에 아무 선도 없는 검정 더비예요. 끈 구멍은 세 쌍이에요.",
+    description: "앞코에 절개선이 없는 검정 더비입니다. 끈 구멍은 세 쌍입니다.",
     lasts: ["좁은 틀", "보통 틀", "넓은 틀"],
-    leather: "앞코가 둥글고, 주름이 곱게 잡혀요.",
-    heel: "뒤에서 보면 굽이 반듯한 네모예요.",
-    sole: "창과 겉가죽을 한 바퀴 돌려 꿰맸어요.",
+    leather: "앞코는 둥글고 가죽에 잔주름이 있습니다.",
+    sole: "뒤에서 본 굽은 직사각형입니다. 밑창 둘레를 따라 겉가죽과 꿰맸습니다.",
   }),
   shoe({
     id: "latch",
     name: "Latch 태슬 로퍼",
     category: "loafer",
     price: 268000,
-    description: "가죽끈이 입구를 한 바퀴 돌아 술로 묶이는 밤색 로퍼예요.",
+    description:
+      "입구를 따라 두른 가죽끈을 발등에서 술로 묶은 밤색 로퍼입니다.",
     lasts: ["좁은 틀", "보통 틀"],
-    leather: "밤색 가죽에 같은 색 술을 달았어요.",
-    heel: "낮은 굽을 세 겹으로 쌓았어요.",
-    sole: "밑창 앞쪽에 검은 판을 덧댔어요.",
+    leather: "술은 겉가죽과 같은 밤색입니다.",
+    sole: "낮은 굽을 세 겹으로 쌓았습니다. 밑창 앞쪽에는 검은 판을 덧댔습니다.",
   }),
   shoe({
     id: "corner",
@@ -175,47 +170,43 @@ export const items: SampleItem[] = [
     category: "derby",
     price: 288000,
     description:
-      "앞코에 가로선 하나를 둔 검정 더비예요. 끈 구멍은 다섯 쌍이에요.",
+      "앞코에 가로 절개선을 넣은 검정 더비입니다. 끈 구멍은 다섯 쌍입니다.",
     lasts: ["보통 틀", "넓은 틀"],
     soldOut: ["넓은 틀/230", "넓은 틀/235"],
-    leather: "앞코만 거울처럼 닦았어요.",
-    heel: "뒤꿈치 바깥쪽에 조각을 덧댔어요.",
-    sole: "밑창 허리가 살짝 들어갔어요.",
+    leather: "앞코에만 광택을 냈습니다.",
+    sole: "뒤꿈치 바깥쪽에 조각을 덧댔습니다. 밑창은 가운데가 살짝 오목합니다.",
   }),
   shoe({
     id: "moon",
     name: "Moon 처커 부츠",
     category: "boots",
     price: 318000,
-    description:
-      "끈 구멍이 두 쌍뿐인 짙은 밤색 스웨이드 부츠예요. 금방 신고 나가요.",
+    description: "끈 구멍이 두 쌍인 짙은 밤색 스웨이드 처커 부츠입니다.",
     lasts: ["보통 틀", "넓은 틀"],
-    leather: "털이 짧고 색이 짙은 스웨이드예요.",
-    heel: "굽이 낮고 넓어요.",
-    sole: "밝은 꿀색 창이 옆에서도 보여요.",
+    leather: "털이 짧은 스웨이드를 썼습니다.",
+    sole: "굽은 낮고 넓습니다. 밑창은 밝은 꿀색입니다.",
   }),
   shoe({
     id: "stoop",
     name: "Stoop 슬립온",
     category: "loafer",
     price: 238000,
-    description: "띠도 장식도 없는 검정 로퍼예요. 끈을 묶지 않고 바로 신어요.",
+    description: "끈이나 발등 장식 없이 발을 넣어 신는 검정 슬립온입니다.",
     lasts: ["보통 틀", "넓은 틀"],
-    leather: "발등을 가죽 한 장으로 덮었어요.",
-    heel: "낮은 굽이에요.",
-    sole: "밑창은 얇고 무늬가 거의 없어요.",
+    leather: "발등을 가죽 한 장으로 덮었습니다.",
+    sole: "굽이 낮습니다. 밑창은 얇고 무늬가 거의 없습니다.",
   }),
   shoe({
     id: "hill",
     name: "Hill 레이스업 부츠",
     category: "boots",
     price: 358000,
-    description: "발목을 여섯 쌍의 끈 구멍으로 조이는 밤색 앵클부츠예요.",
+    description: "여섯 쌍의 끈 구멍으로 발목까지 조절하는 밤색 앵클부츠입니다.",
     lasts: ["보통 틀", "넓은 틀"],
     madeToOrder: MADE_TO_ORDER,
-    leather: "은은하게 윤이 도는 밤색이에요. 앞코에 선을 두지 않았어요.",
-    heel: "굽에도 앞창과 같은 홈을 냈어요.",
-    sole: "밑창의 홈이 깊어요.",
+    leather:
+      "은은한 광택이 있는 밤색 가죽으로 절개선 없이 앞코를 만들었습니다.",
+    sole: "앞창부터 굽까지 같은 무늬로 깊은 홈을 냈습니다.",
   }),
 ];
 
@@ -282,18 +273,18 @@ export const lastsImage = "lasts.webp";
 export const measureSteps = [
   {
     image: "measure-1.webp",
-    title: "종이에 서서 두 점을 찍어요",
-    text: "뒤꿈치를 벽에 붙이고 서서, 뒤꿈치와 가장 긴 발가락 끝에 점을 찍어요.",
+    title: "뒤꿈치와 발끝 표시",
+    text: "종이 위에 서서 뒤꿈치를 벽에 붙입니다. 뒤꿈치와 가장 긴 발가락 끝을 종이에 표시합니다.",
   },
   {
     image: "measure-2.webp",
-    title: "두 점 사이가 발길이예요",
-    text: "자로 재서 mm로 적어요. 양쪽 발을 재고 긴 쪽을 써요.",
+    title: "발길이 재기",
+    text: "양발 모두 두 점 사이를 자로 재고, 더 긴 쪽의 길이를 mm 단위로 입력해 주세요.",
   },
   {
     image: "measure-3.webp",
-    title: "줄자로 발볼을 한 바퀴 감아요",
-    text: "엄지와 새끼발가락 뿌리의 튀어나온 뼈를 지나게, 조이지 않고 감아요.",
+    title: "발볼 둘레 재기",
+    text: "엄지발가락과 새끼발가락 아래 튀어나온 뼈를 지나도록 줄자를 한 바퀴 감습니다. 줄자를 조이지 않고 둘레를 잽니다.",
   },
 ];
 
@@ -306,7 +297,7 @@ export const closeups = [
   },
   {
     image: "porch-sole.webp",
-    title: "실밥을 한 줄 돌린 밑창",
+    title: "가장자리를 박음질한 밑창",
     product: "porch",
   },
   { image: "dusk-leather.webp", title: "털이 짧은 스웨이드", product: "dusk" },
@@ -315,32 +306,44 @@ export const closeups = [
 
 /** 신은 발. */
 export const looks = [
-  { image: "slope-worn.webp", title: "골목 첫 계단", items: ["slope"] },
-  { image: "gate-worn.webp", title: "대문 앞", items: ["gate"] },
-  { image: "porch-worn.webp", title: "해 지는 현관", items: ["porch"] },
+  {
+    image: "slope-worn.webp",
+    title: "Slope 유팁 더비 착용 모습",
+    items: ["slope"],
+  },
+  {
+    image: "gate-worn.webp",
+    title: "Gate 첼시 부츠 착용 모습",
+    items: ["gate"],
+  },
+  {
+    image: "porch-worn.webp",
+    title: "Porch 페니 로퍼 착용 모습",
+    items: ["porch"],
+  },
 ];
 
 /** 관리법 화면. */
 export const care = [
   {
     image: "care-brush.webp",
-    title: "벗으면 먼저 털어요",
-    text: "말 털 솔로 창과 가죽 사이의 먼지를 털어요. 스웨이드는 고무 솔로 결을 한쪽으로 빗어요.",
+    title: "먼지 털기",
+    text: "구두를 벗은 뒤 말털 솔로 밑창과 가죽 사이의 먼지를 털어 냅니다. 스웨이드는 고무 솔로 결을 따라 한 방향으로 빗습니다.",
   },
   {
     image: "care-cream.webp",
-    title: "크림은 쌀알만큼",
-    text: "마른 천에 크림을 조금 덜어 둥글게 펴 바르고, 십 분쯤 뒤에 솔질해요. 안 보이는 곳에 먼저 발라 색을 확인해요.",
+    title: "크림 바르기",
+    text: "먼저 눈에 띄지 않는 곳에 발라 색을 확인합니다. 마른 천에 크림을 쌀알만큼 덜어 원을 그리며 펴 바르고 약 10분 뒤에 솔질합니다.",
   },
   {
     image: "care-tree.webp",
-    title: "하루 신고 하루 쉬어요",
-    text: "슈트리를 넣어 두면 발등 주름이 펴지고 안쪽 습기가 빠져요.",
+    title: "슈트리로 모양 잡기",
+    text: "하루 신은 구두는 슈트리를 넣고 하루 동안 둡니다. 발등 주름을 펴고 안쪽 습기를 빼는 데 도움이 됩니다.",
   },
   {
     image: "care-box.webp",
-    title: "오래 두려면 상자에",
-    text: "종이로 앞코를 채우고 천 주머니에 한 짝씩 넣어, 볕이 들지 않는 곳에 둬요.",
+    title: "장기 보관",
+    text: "종이로 앞코를 채우고 천 주머니에 한 짝씩 넣습니다. 상자에 담아 햇빛이 들지 않는 곳에 보관합니다.",
   },
 ];
 
@@ -349,4 +352,4 @@ export const sections: { title: string; image?: string; items: string[] }[] =
   [];
 
 export const detailNotice =
-  "모니터에 따라 가죽 색이 조금 다르게 보일 수 있어요.";
+  "화면에 따라 실제 가죽 색과 차이가 있을 수 있습니다.";

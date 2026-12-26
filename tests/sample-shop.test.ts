@@ -63,6 +63,14 @@ it("has every picture file and stays inside the limits of the admin form", () =>
     expect(productDetailSchema.parse(detail)).toEqual(detail);
 });
 
+it("keeps unconfirmed facts out of product pages and the seed", () => {
+  for (const product of products) {
+    expect(
+      product.detail.facts.some(({ value }) => value.includes("판매자가 확인")),
+    ).toBe(false);
+  }
+});
+
 it("filters by category and searches names without spaces", async () => {
   const find = async (search: string, categoryId?: string) =>
     (
@@ -138,7 +146,7 @@ it.each([
     ]);
     expect(cart.total).toBe(cart.subtotal + cart.shippingFee);
     await expect(sampleCart.setQuantity(skuId, 1000)).rejects.toThrow(
-      "까지 담을 수 있어요",
+      "켤레까지 담을 수 있습니다",
     );
 
     const id = await sampleOrders.place();

@@ -91,7 +91,7 @@ describe("last", () => {
     expect(suggest({ length: 255, girth: 262 })).toMatchObject({
       size: 260,
       last: { id: "wide" },
-      notes: [expect.stringContaining("한 치수 올렸어요")],
+      notes: [expect.stringContaining("한 사이즈 크게")],
     });
   });
 
@@ -99,7 +99,7 @@ describe("last", () => {
     expect(suggest({ length: 255, girth: 270 })).toMatchObject({
       size: 255,
       last: null,
-      message: expect.stringContaining("발볼이 넓어요"),
+      message: expect.stringContaining("추천 범위를 넘습니다"),
     });
     // 가장 큰 치수에서는 올릴 자리가 없다.
     expect(suggest({ length: 260, girth: 263 }).last).toBeNull();

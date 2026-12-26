@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useMobile } from "@comwit/ui";
 import { shopInfo } from "@/lib/shop-info";
 import { ProductCard } from "@/services/app/_components/product-card";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
@@ -16,23 +17,26 @@ export function HomeContent({
   newArrivals: ReactNode;
   fit?: ReactNode;
 }) {
+  const { isMobile } = useMobile();
   const home = useCatalog((s) => s.home.suspend()).data;
   if (!home) return null;
+  const categories = home.categories.length > 0 && (
+    <nav aria-label="상품 카테고리" className="shop-categories">
+      {home.categories.map((category) => (
+        <Link key={category.id} href={`/products?category=${category.id}`}>
+          {category.name}
+        </Link>
+      ))}
+    </nav>
+  );
   return (
     <main className="shop-home wh-wall">
       {home.banners.length > 0 && (
         <StairBanner name={shopInfo.name} banners={home.banners} />
       )}
+      {!isMobile && categories}
       {newArrivals}
-      {home.categories.length > 0 && (
-        <nav aria-label="상품 카테고리" className="shop-categories">
-          {home.categories.map((category) => (
-            <Link key={category.id} href={`/products?category=${category.id}`}>
-              {category.name}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {isMobile && categories}
       {fit}
       <WornRow looks={home.looks} />
       {home.collections.map((collection, index) => (

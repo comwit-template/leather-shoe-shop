@@ -75,7 +75,7 @@ export const sampleCart: CartAPI = {
     if (!sku || !Number.isInteger(quantity) || quantity < 0)
       throw new Error("수량을 확인해 주세요.");
     if (quantity > sku.available)
-      throw new Error(`한 번에 ${sku.available}개까지 담을 수 있어요.`);
+      throw new Error(`한 번에 ${sku.available}켤레까지 담을 수 있습니다.`);
     const { [skuId]: _previous, ...rest } = quantities();
     write(CART, quantity ? { ...rest, [skuId]: quantity } : rest);
   },
@@ -99,7 +99,7 @@ export const sampleOrders: CustomerOrdersAPI & {
   },
   async find(id) {
     const order = savedOrders().find((entry) => entry.id === id);
-    if (!order) throw new Error("주문을 찾을 수 없어요.");
+    if (!order) throw new Error("주문을 찾을 수 없습니다.");
     return order;
   },
   async cancel(id) {
@@ -138,7 +138,7 @@ export const sampleOrders: CustomerOrdersAPI & {
         name: "",
         phone: "",
         postalCode: "",
-        address: "견본 주문은 배송하지 않아요.",
+        address: "견본 주문은 배송하지 않습니다.",
         detail: "",
         memo: "",
       },

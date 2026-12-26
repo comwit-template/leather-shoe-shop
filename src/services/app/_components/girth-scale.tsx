@@ -29,7 +29,7 @@ export function GirthScale({
     <div
       className="wh-scale"
       role="img"
-      aria-label={`${row.size} 치수의 발볼 둘레. ${lasts
+      aria-label={`${row.size} 사이즈의 발볼 둘레. ${lasts
         .map(({ name }, index) => `${name} ${row.girths[index]}mm까지`)
         .join(", ")}`}
     >

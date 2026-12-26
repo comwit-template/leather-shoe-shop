@@ -64,6 +64,8 @@ export function Purchase({
     product,
     fitting.lasts.map(({ name }) => name),
   );
+  const optionLabel = ({ name }: { name: string }) =>
+    name === fitting.sizeOption && name === "치수" ? "사이즈" : name;
   const { size, last } = suggestion;
   const has = (name: string, value: string) =>
     axes.some((axis) => axis.name === name && axis.values.includes(value));
@@ -103,7 +105,7 @@ export function Purchase({
     <div className="shop-options">
       {axes.map(({ name, values }) => (
         <fieldset key={name} disabled={cart.busy}>
-          <legend>{name}</legend>
+          <legend>{optionLabel({ name })}</legend>
           <div
             className="wh-options"
             data-numbers={
@@ -153,11 +155,11 @@ export function Purchase({
       {axes.some(({ name }) => name === fitting.lastOption) && (
         <p className="wh-hint">
           {!last
-            ? "발볼을 재면 맞는 틀을 찾아 드려요. "
+            ? "발길이와 발볼 둘레로 사이즈를 추천합니다. "
             : has(fitting.lastOption, last.name)
-              ? `적어 둔 발로는 ${last.name} ${size}부터 신어 보세요. `
-              : `적어 둔 발에는 ${last.name}이 맞는데, 이 구두에는 없어요. `}
-          <Link href="/fit">{last ? "다시 재기" : "틀 찾기"}</Link>
+              ? `추천 옵션은 ${last.name} ${size}입니다. `
+              : `이 구두는 추천한 ${last.name}으로 만들지 않습니다. `}
+          <Link href="/fit">{last ? "치수 다시 입력" : "사이즈 찾기"}</Link>
         </p>
       )}
       <div className="wh-quantity">
@@ -172,14 +174,14 @@ export function Purchase({
       </div>
       {sku && !buyable(sku) && (
         <p className="wh-hint" role="status">
-          {sku.optionLabel} 품절이에요.
+          {sku.optionLabel} 품절입니다.
         </p>
       )}
       {cart.error && <Alert tone="destructive">{cart.error}</Alert>}
       {added && !mobile && <Added />}
       {!me ? (
         <Button asChild>
-          <Link href="/login">로그인하고 구매하기</Link>
+          <Link href="/login">로그인하기</Link>
         </Button>
       ) : (
         <div className="shop-purchase-actions">
@@ -188,12 +190,12 @@ export function Purchase({
             disabled={blocked}
             onClick={() => void submit(false)}
           >
-            장바구니
+            담기
           </Button>
           <Button disabled={blocked} onClick={() => void submit(true)}>
             {missing.length && canBuy
-              ? `${missing.map(({ name }) => name).join(", ")} 고르기`
-              : "구매하기"}
+              ? `${missing.map(optionLabel).join("·")} 고르기`
+              : "담고 장바구니로 이동"}
           </Button>
         </div>
       )}
@@ -207,8 +209,8 @@ export function Purchase({
           {!canBuy
             ? "품절"
             : product.skus.length > 1
-              ? `${axes.map(({ name }) => name).join(", ")} 고르기`
-              : "구매하기"}
+              ? `${axes.map(optionLabel).join("·")} 고르기`
+              : "수량 선택"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>
@@ -228,7 +230,7 @@ export function Purchase({
 function Added() {
   return (
     <p role="status" className="wh-added">
-      담았어요. <Link href="/cart">장바구니 보기</Link>
+      담았습니다. <Link href="/cart">장바구니 보기</Link>
     </p>
   );
 }

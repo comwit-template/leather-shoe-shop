@@ -20,12 +20,11 @@ export default function Account() {
             <nav aria-label="내 계정 메뉴" className="wh-menu">
               <Link href="/account/orders">주문 내역</Link>
               <Link href="/cart">장바구니</Link>
-              <Link href="/fit">틀 찾기</Link>
+              <Link href="/fit">사이즈 찾기</Link>
             </nav>
             {sampleShop ? (
               <p className="text-body-sm text-soft-foreground">
-                견본 상점이라 로그인 없이 볼 수 있어요. 주문은 이 브라우저에만
-                남아요.
+                최근 견본 주문 10건은 이 브라우저에서만 확인할 수 있습니다.
               </p>
             ) : (
               <Button
