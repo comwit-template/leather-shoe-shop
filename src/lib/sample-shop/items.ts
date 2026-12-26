@@ -56,18 +56,14 @@ const MADE_TO_ORDER = {
 const SIZES = Array.from({ length: 11 }, (_, index) => String(230 + index * 5));
 type Last = "좁은 틀" | "보통 틀" | "넓은 틀";
 
-type Photo = "front" | "worn" | "leather" | "sole";
 const shoe = ({
   id,
-  photos = ["front", "worn", "leather", "sole"],
   lasts,
   leather,
   heel,
   sole,
   ...item
 }: Omit<SampleItem, "images" | "options" | "facts" | "scenes"> & {
-  /** 옆모습 말고 준비된 사진. 비우면 네 장이 모두 있는 것으로 본다. */
-  photos?: Photo[];
   lasts: Last[];
   /** 가죽·굽·창에 붙이는 한 문장. */
   leather: string;
@@ -76,12 +72,7 @@ const shoe = ({
 }): SampleItem => ({
   ...item,
   id,
-  images: [
-    `${id}.webp`,
-    ...(["front", "worn"] as const)
-      .filter((kind) => photos.includes(kind))
-      .map((kind) => `${id}-${kind}.webp`),
-  ],
+  images: [`${id}.webp`, `${id}-front.webp`, `${id}-worn.webp`],
   options: [
     { name: "발볼", values: lasts },
     { name: "치수", values: SIZES },
@@ -91,13 +82,11 @@ const shoe = ({
       ["leather", "가죽", leather],
       ["sole", "굽과 창", `${heel} ${sole}`],
     ] as const
-  )
-    .filter(([kind]) => photos.includes(kind))
-    .map(([kind, title, text]) => ({
-      image: `${id}-${kind}.webp`,
-      title,
-      text,
-    })),
+  ).map(([kind, title, text]) => ({
+    image: `${id}-${kind}.webp`,
+    title,
+    text,
+  })),
   facts: [
     ["겉가죽", TO_CONFIRM],
     ["안감", TO_CONFIRM],
@@ -141,7 +130,6 @@ export const items: SampleItem[] = [
     category: "boots",
     price: 338000,
     description: "끈 없이 옆 고무로 신고 벗는 검정 앵클부츠예요.",
-    photos: ["front", "worn"],
     lasts: ["좁은 틀", "보통 틀"],
     leather: "발등에 이음매 없이 한 장으로 이어져요.",
     heel: "바지 밑단이 얹히는 높이예요.",

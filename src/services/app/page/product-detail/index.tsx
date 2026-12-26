@@ -76,33 +76,35 @@ export default function ProductDetail({
       data-mobile={isMobile || undefined}
     >
       <Gallery key={chosen} name={product.name} images={images} />
-      <section className="shop-product-info">
-        <h1>{product.name}</h1>
-        <p className="shop-price">{product.priceLabel}</p>
-        <p className="shop-description">{product.description}</p>
-        {(lasts.length > 0 || madeToOrder) && (
-          <dl className="wh-specs">
-            {lasts.length > 0 && (
-              <div>
-                <dt>{text.lasts}</dt>
-                <dd>{lasts.map(({ name }) => name).join(", ")}</dd>
-              </div>
-            )}
-            {madeToOrder && (
-              <div>
-                <dt>{text.madeToOrder}</dt>
-                <dd>{madeToOrder.days} 걸려요</dd>
-              </div>
-            )}
-          </dl>
-        )}
-        {!isMobile && purchase}
-        {isMobile && lasts.length > 0 && (
-          <Link href="/fit" className="wh-link">
-            내 발에 맞는 틀 찾기
-          </Link>
-        )}
-      </section>
+      <div className="shop-product-side">
+        <section className="shop-product-info">
+          <h1>{product.name}</h1>
+          <p className="shop-price">{product.priceLabel}</p>
+          <p className="shop-description">{product.description}</p>
+          {(lasts.length > 0 || madeToOrder) && (
+            <dl className="wh-specs">
+              {lasts.length > 0 && (
+                <div>
+                  <dt>{text.lasts}</dt>
+                  <dd>{lasts.map(({ name }) => name).join(", ")}</dd>
+                </div>
+              )}
+              {madeToOrder && (
+                <div>
+                  <dt>{text.madeToOrder}</dt>
+                  <dd>{madeToOrder.days} 걸려요</dd>
+                </div>
+              )}
+            </dl>
+          )}
+          {!isMobile && purchase}
+          {isMobile && lasts.length > 0 && (
+            <Link href="/fit" className="wh-link">
+              내 발에 맞는 틀 찾기
+            </Link>
+          )}
+        </section>
+      </div>
       <Story detail={product.detail} />
       <ShopFooter />
       {isMobile && purchase}

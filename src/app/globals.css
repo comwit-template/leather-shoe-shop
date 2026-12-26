@@ -859,6 +859,10 @@
   aspect-ratio: 1;
   object-position: 50% 78%;
 }
+/* 사진 옆 칸을 다 채워, 따라 내려오는 구매 정보가 사진 끝에서 멈춘다. */
+.shop-product-side {
+  align-self: stretch;
+}
 .shop-product-info {
   position: sticky;
   top: 0;
